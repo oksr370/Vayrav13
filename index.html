@@ -194,6 +194,7 @@ const GAMES = [
   ['tf', '✅', 'Doğru mu Yanlış mı?', 'Şaşırtıcı bilgiler, hızlı karar', '2–10 kişi · ~5 dk', 'Ekrandaki bilginin doğru mu yanlış mı olduğunu seç; hız bonusunu kap.'],
   ['guessarena', '🎯', 'Tahmin Arenası / Görsel Tahmin Paketi', 'Dört görsel mini oyunda hedefe yaklaş', '2–10 kişi · ~4 mini oyun', 'Topları say, atışın düşeceği yeri bul, çubuğu açıya getir ve yüzde kesimini tahmin et. Her bölümde en yakın tahmin puan kazanır.'],
   ['closest', '🎯', 'En Yakın Cevabı Bul', 'Sayıya en çok yaklaşan kazanır', '2–10 kişi · ~5 dk', 'Gerçek sayısal değere en yakın tahmini gir; bireysel veya takım oynanır.'],
+  ['priceguess', '💸', 'Kaç Para?', 'Ünlü, servet ve ürün fiyatını tahmin et', '2–10 kişi · ~5 dk', 'Ünlülerin takipçi sayısını ve servetini; makyaj, araba, oyuncak ve LEGO fiyatlarını tahmin et. En yakın tahmin en yüksek puanı alır.'],
   ['quiz', '🧠', 'Hızlı Quiz', '4 şık, hız bonuslu yarış', '2–10 kişi · ~5 dk', '4 seçenekten doğru olanı seç; erken ve doğru cevap daha çok puan verir.'],
   ['liar', '🕵️', 'Hangisi Yalan?', 'Bilgilerden yalanı yakala', '2–10 kişi · ~5 dk', 'Verilen ifadeler arasındaki yanlış/yalan bilgiyi bul.'],
   ['wyr', '🤔', 'Kimi Seçerdin?', 'İki seçenek, çoğunluk puan alır', '2–10 kişi · ~5 dk', 'İki seçenekten birini seç; çoğunluğun tercihinde yer alan puan kazanır.'],
@@ -243,7 +244,7 @@ const GAMES = [
 
 const GN = Object.fromEntries(GAMES.map(g => [g[0], g[2]]));
 const GE = Object.fromEntries(GAMES.map(g => [g[0], g[1]]));
-const K = { memorymatch: 'num', uniqueanswer: 'txt', shadetile: 'opt', mastermind: 'txt', lightsout: 'txt', smallestunique: 'num', locationmemory: 'opt', lasermirrors: 'opt', fillvessel: 'num', different: 'txt', guessarena: 'num', closest: 'num', emoji: 'txt', song: 'opt', songburst: 'opt', film: 'txt', pixel: 'txt', kelimelik: 'txt', bagdastirici: 'txt', yks: 'opt', nadir: 'opt', tabu: 'txt', bigger: 'num', animation: 'opt', records: 'opt' };
+const K = { memorymatch: 'num', uniqueanswer: 'txt', shadetile: 'opt', mastermind: 'txt', lightsout: 'txt', smallestunique: 'num', locationmemory: 'opt', lasermirrors: 'opt', fillvessel: 'num', different: 'txt', guessarena: 'num', closest: 'num', priceguess: 'num', emoji: 'txt', song: 'opt', songburst: 'opt', film: 'txt', pixel: 'txt', kelimelik: 'txt', bagdastirici: 'txt', yks: 'opt', nadir: 'opt', tabu: 'txt', bigger: 'num', animation: 'opt', records: 'opt' };
 const AVATARS = ['🦊','🐼','🐸','🦄','🐙','🐯','🐵','🦁','🐨','🐧','🐲','🐺','🐹','🐻','🐰','🦋','🐢','🐬','🦖'];
 let selectedAvatar = (()=>{try{return localStorage.getItem('avatar')||'🦊'}catch(e){return '🦊'}})();
 function chooseAvatar(a){selectedAvatar=a;try{localStorage.setItem('avatar',a)}catch(e){};draw();}
@@ -530,6 +531,7 @@ function launchGame(gid) {
 function gameCardsHTML(pick) {
   const groups = [
     ['🧠 Zekâ ve Hafıza', ['memorymatch','locationmemory','lasermirrors','mastermind','lightsout','shadetile','smallestunique','closest','guessarena','bigger','wordle','kelimelik','bagdastirici']],
+    ['💸 Tahmin ve Fiyat', ['priceguess']],
     ['🎯 Refleks ve Zamanlama', ['fillvessel']],
     ['🎉 Parti ve Sosyal', ['uniqueanswer','different','wyr','ml','survey','nadir','palavra']],
     ['🤝 Bambaşka · Takımlı Oyunlar', ['codenames','tabu','werewolf','imposter']],
@@ -915,7 +917,7 @@ function playPalavra(s) {
 
 const GAME_HELP = {
   guessarena: 'Dört mini oyunu sırayla tamamla. Her bölümde hedefe en yakın tahmin puan kazanır; sonuçlarda gerçek değer ve hata payı açıklanır.',
-  tf: 'İfadeyi oku ve doğru mu yanlış mı olduğunu süre bitmeden seç. Doğru cevap puan kazandırır.', closest: 'Sorudaki gerçek sayısal değere en yakın tahmini yaz. Fark azaldıkça puanın artar.',
+  tf: 'İfadeyi oku ve doğru mu yanlış mı olduğunu süre bitmeden seç. Doğru cevap puan kazandırır.', closest: 'Sorudaki gerçek sayısal değere en yakın tahmini yaz. Fark azaldıkça puanın artar.', priceguess: 'Ünlünün takipçi sayısını, tahmini servetini veya ürünün Türkiye satış fiyatını tahmin et. Sayısal cevabını gir; gerçek değere en yakın oyuncu kazanır. Değerler oyun için yaklaşık referanslardır.',
   quiz: 'Soruyu oku ve doğru seçeneği işaretle. Doğru cevap ve hızlı yanıt puan kazandırır.', liar: 'Verilen ifadeler arasındaki yanlış bilgiyi bul ve işaretle.', wyr: 'İki seçenekten birini seç; grubun çoğunluğuna katılmaya çalış.', ml: 'Soruda anlatılan duruma en uygun arkadaşını seç.', emoji: 'Emojilerin anlattığı yapımı veya şarkıyı tahmin edip adını yaz.',
   song: 'Dinletiyi dinle ve doğru şarkıyı seç. Hızlı ve doğru cevap daha çok puan getirir.', film: 'Gösterilen film karelerini incele ve filmin adını yaz; kareler açıldıkça ipucu artar.', pixel: 'Piksel görselini incele ve gizli kişiyi/yapımı tahmin et.', nadir: 'Çoktan seçmeli soruda en az kişinin seçeceği cevabı bul; nadir seçenek daha fazla puan getirir.',
   codenames: 'Takım liderinin verdiği tek kelimelik ipucu ve sayıya göre takım kelimelerini bul; siyah karttan kaçın.', werewolf: 'Gizli rolünün gece yeteneğini kullan, gündüz tartış ve oylamayla vampiri bul.', imposter: 'Gizli kelimene uygun ipucu ver; farklı kelimeyi alan oyuncuyu oylamayla ortaya çıkar.',

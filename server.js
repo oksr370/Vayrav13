@@ -308,10 +308,10 @@ bank.EMOJI_BANK = bank.EMOJI_BANK.map(item => {
 
 const PORT = process.env.PORT || 3000;
 
-const MIX_ALLOWED = new Set(['tf', 'closest', 'quiz', 'liar', 'wyr', 'ml', 'emoji', 'song', 'songburst', 'film', 'pixel', 'wordle', 'kelimelik', 'bagdastirici', 'palavra', 'survey', 'nadir', 'bigger', 'animation', 'records', 'proverb', 'quote', 'plate', 'memorymatch', 'uniqueanswer', 'shadetile', 'mastermind', 'lightsout', 'smallestunique', 'locationmemory', 'lasermirrors', 'fillvessel', 'different', 'logo', 'celebrity', 'celebritytr', 'celebrityworld', 'celebmerge', 'footballer', 'clublogo', 'flag', 'universe', 'yks', 'tabu']);
+const MIX_ALLOWED = new Set(['tf', 'closest', 'priceguess', 'quiz', 'liar', 'wyr', 'ml', 'emoji', 'song', 'songburst', 'film', 'pixel', 'wordle', 'kelimelik', 'bagdastirici', 'palavra', 'survey', 'nadir', 'bigger', 'animation', 'records', 'proverb', 'quote', 'plate', 'memorymatch', 'uniqueanswer', 'shadetile', 'mastermind', 'lightsout', 'smallestunique', 'locationmemory', 'lasermirrors', 'fillvessel', 'different', 'logo', 'celebrity', 'celebritytr', 'celebrityworld', 'celebmerge', 'footballer', 'clublogo', 'flag', 'universe', 'yks', 'tabu']);
 const MIX_FORBIDDEN = new Set(['codenames', 'werewolf', 'imposter']);
 const ALL_GAMES = new Set([
-  'tf', 'closest', 'guessarena', 'quiz', 'liar', 'wyr', 'ml', 'emoji',
+  'tf', 'closest', 'priceguess', 'guessarena', 'quiz', 'liar', 'wyr', 'ml', 'emoji',
   'codenames', 'werewolf', 'imposter', 'song', 'songburst', 'film', 'pixel', 'logo', 'celebrity', 'celebritytr', 'celebrityworld', 'celebmerge', 'footballer', 'clublogo', 'flag', 'universe', 'yks',
   'wordle', 'kelimelik', 'bagdastirici', 'palavra', 'survey', 'nadir', 'bigger', 'animation', 'records', 'proverb', 'quote', 'plate', 'memorymatch', 'uniqueanswer', 'shadetile', 'mastermind', 'lightsout', 'smallestunique', 'locationmemory', 'lasermirrors', 'fillvessel', 'different', 'tabu'
 ]);
@@ -401,7 +401,7 @@ const filterByDiff = (items, diff) => {
   return items;
 };
 
-const akey = (r, p) => ((r.game === 'closest' || r.game === 'guessarena') && r.mode === 'team' ? 't' + p.team : p.id);
+const akey = (r, p) => ((r.game === 'closest' || r.game === 'priceguess' || r.game === 'guessarena') && r.mode === 'team' ? 't' + p.team : p.id);
 const activePlayers = r => [...r.players.values()].filter(p => p.on);
 const allDone = r => {
   const act = activePlayers(r);
@@ -847,8 +847,31 @@ function finalizeImposterResult(r, crewWon) {
   r.timer = setTimeout(() => finish(r), 7000);
 }
 
-const QCAT_BANK = { tf: 'TF_BANK', closest: 'CLOSEST_BANK', quiz: 'QUIZ_BANK', liar: 'LIAR_BANK', wyr: 'WYR_BANK', ml: 'ML_BANK', emoji: 'EMOJI_BANK', yks: null };
-const gameCats = g => (g === 'pixel' ? pixelPool : g === 'yks' ? yksBank : bank[QCAT_BANK[g]] || []).map(x => x.c);
+const PRICE_GUESS_BANK = [
+  {d:'easy',c:'Sosyal Medya',t:'Cristiano Ronaldo’nun Instagram takipçi sayısı yaklaşık kaç milyondur?',v:650,u:'milyon takipçi',x:'Takipçi sayıları zamanla değişir; soru yaklaşık oyun referansıdır.'},
+  {d:'easy',c:'Sosyal Medya',t:'Taylor Swift’in Instagram takipçi sayısı yaklaşık kaç milyondur?',v:280,u:'milyon takipçi',x:'Takipçi sayıları zamanla değişir; soru yaklaşık oyun referansıdır.'},
+  {d:'medium',c:'Sosyal Medya',t:'Selena Gomez’in Instagram takipçi sayısı yaklaşık kaç milyondur?',v:420,u:'milyon takipçi',x:'Takipçi sayıları zamanla değişir; soru yaklaşık oyun referansıdır.'},
+  {d:'medium',c:'Sosyal Medya',t:'Messi’nin Instagram takipçi sayısı yaklaşık kaç milyondur?',v:500,u:'milyon takipçi',x:'Takipçi sayıları zamanla değişir; soru yaklaşık oyun referansıdır.'},
+  {d:'easy',c:'Servet',t:'Taylor Swift’in tahmini serveti yaklaşık kaç milyon ABD dolarıdır?',v:1600,u:'milyon USD',x:'Ünlü servetleri doğrulanmış kişisel finans verileri değil, kamuya açık tahminlerdir.'},
+  {d:'medium',c:'Servet',t:'Rihanna’nın tahmini serveti yaklaşık kaç milyon ABD dolarıdır?',v:1400,u:'milyon USD',x:'Ünlü servetleri doğrulanmış kişisel finans verileri değil, kamuya açık tahminlerdir.'},
+  {d:'hard',c:'Servet',t:'Jay-Z’nin tahmini serveti yaklaşık kaç milyon ABD dolarıdır?',v:2500,u:'milyon USD',x:'Ünlü servetleri doğrulanmış kişisel finans verileri değil, kamuya açık tahminlerdir.'},
+  {d:'easy',c:'Makyaj & Kozmetik',t:'Orta segment bir Maybelline maskaranın Türkiye satış fiyatı yaklaşık kaç TL olabilir?',v:450,u:'TL',x:'Fiyatlar mağaza, kampanya ve tarihe göre değişir; yaklaşık oyun değeridir.'},
+  {d:'medium',c:'Makyaj & Kozmetik',t:'Bir MAC rujun Türkiye satış fiyatı yaklaşık kaç TL olabilir?',v:1300,u:'TL',x:'Fiyatlar mağaza, kampanya ve tarihe göre değişir; yaklaşık oyun değeridir.'},
+  {d:'hard',c:'Makyaj & Kozmetik',t:'Bir Dior lip gloss ürününün Türkiye satış fiyatı yaklaşık kaç TL olabilir?',v:2200,u:'TL',x:'Fiyatlar mağaza, kampanya ve tarihe göre değişir; yaklaşık oyun değeridir.'},
+  {d:'easy',c:'Teknoloji',t:'Yeni bir Apple AirPods giriş seviyesi modelin fiyatı yaklaşık kaç TL olabilir?',v:6500,u:'TL',x:'Fiyatlar model ve tarihe göre değişir; yaklaşık oyun değeridir.'},
+  {d:'medium',c:'Oyuncak & LEGO',t:'Orta boy bir LEGO City setinin fiyatı yaklaşık kaç TL olabilir?',v:1800,u:'TL',x:'Setin parça sayısı ve satış yerine göre değişir; yaklaşık oyun değeridir.'},
+  {d:'hard',c:'Oyuncak & LEGO',t:'Büyük bir LEGO Technic süper araba setinin fiyatı yaklaşık kaç TL olabilir?',v:22000,u:'TL',x:'Setin parça sayısı ve satış yerine göre değişir; yaklaşık oyun değeridir.'},
+  {d:'easy',c:'Oyuncak & LEGO',t:'Standart bir Barbie bebeğin fiyatı yaklaşık kaç TL olabilir?',v:900,u:'TL',x:'Ürün ve mağazaya göre değişir; yaklaşık oyun değeridir.'},
+  {d:'medium',c:'Arabalar',t:'2025 model sıfır kilometre Toyota Corolla’nın başlangıç fiyatı yaklaşık kaç TL olabilir?',v:1900000,u:'TL',x:'Araç fiyatları donanım, vergi ve tarihe göre değişir; yaklaşık oyun değeridir.'},
+  {d:'hard',c:'Arabalar',t:'Sıfır kilometre bir Porsche 911’in başlangıç fiyatı yaklaşık kaç milyon TL olabilir?',v:20,u:'milyon TL',x:'Araç fiyatları donanım, vergi ve tarihe göre değişir; yaklaşık oyun değeridir.'},
+  {d:'medium',c:'Oyuncak & LEGO',t:'Nintendo Switch OLED konsolunun fiyatı yaklaşık kaç TL olabilir?',v:15000,u:'TL',x:'Fiyatlar mağaza ve tarihe göre değişir; yaklaşık oyun değeridir.'},
+  {d:'easy',c:'Makyaj & Kozmetik',t:'Bir şişe uygun fiyatlı günlük güneş kreminin fiyatı yaklaşık kaç TL olabilir?',v:500,u:'TL',x:'Marka ve hacme göre değişir; yaklaşık oyun değeridir.'},
+  {d:'medium',c:'Arabalar',t:'Sıfır kilometre bir Dacia Sandero’nun başlangıç fiyatı yaklaşık kaç TL olabilir?',v:1100000,u:'TL',x:'Araç fiyatları donanım, vergi ve tarihe göre değişir; yaklaşık oyun değeridir.'},
+  {d:'hard',c:'Oyuncak & LEGO',t:'LEGO Star Wars Millennium Falcon büyük koleksiyon setinin fiyatı yaklaşık kaç TL olabilir?',v:40000,u:'TL',x:'Setin sürümü ve satış yerine göre değişir; yaklaşık oyun değeridir.'}
+];
+
+const QCAT_BANK = { priceguess: null, tf: 'TF_BANK', closest: 'CLOSEST_BANK', quiz: 'QUIZ_BANK', liar: 'LIAR_BANK', wyr: 'WYR_BANK', ml: 'ML_BANK', emoji: 'EMOJI_BANK', yks: null };
+const gameCats = g => (g === 'priceguess' ? PRICE_GUESS_BANK : g === 'pixel' ? pixelPool : g === 'yks' ? yksBank : bank[QCAT_BANK[g]] || []).map(x => x.c);
 function sanitizeCats(arr, game) {
   if (!Array.isArray(arr)) return [];
   const ok = new Set(gameCats(game));
@@ -1068,6 +1091,9 @@ function startRound(r) {
     r.q = { t: item.t, o: ['Doğru', 'Yanlış'], v: item.v ? 0 : 1, x: item.x, c: item.c, u: '' };
   } else if (gameId === 'closest') {
     const item = pickNonRepeating(byCat(filterByDiff(bank.CLOSEST_BANK, diff), r), 'cl', r.usedKeys);
+    r.q = { t: item.t, v: item.v, u: item.u || '', x: item.x, c: item.c };
+  } else if (gameId === 'priceguess') {
+    const item = pickNonRepeating(byCat(filterByDiff(PRICE_GUESS_BANK, diff), r), 'pg', r.usedKeys);
     r.q = { t: item.t, v: item.v, u: item.u || '', x: item.x, c: item.c };
   } else if (gameId === 'quiz') {
     const item = pickNonRepeating(byCat(filterByDiff(bank.QUIZ_BANK, diff), r), 'qz', r.usedKeys);
@@ -1506,7 +1532,7 @@ function reveal(r) {
       rows.push({ n: p.name, av: p.av, c: r.mode === 'team' && p.team != null ? r.teams[p.team].color : null, v: a.v, pts });
     }
     revVal = null;
-  } else if (g === 'closest') {
+  } else if (g === 'closest' || g === 'priceguess') {
     const v = q.v;
     const L = [...r.ans].map(([k, a]) => ({ k, a, d: Math.abs(a.v - v) })).sort((x, y) => x.d - y.d);
     const ds = [...new Set(L.map(x => x.d))];
